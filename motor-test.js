@@ -48,32 +48,65 @@ function detectarTopicId() {
 
 const topicId = detectarTopicId();
 
-// 2. Detectar bloques y títulos (soporta tanto archivos con quizBlocks propios como archivos simples)
+// 2. Detectar bloques y títulos (soporta quizBlocks propios, allQuestions o bloques b1Data/b2Data/b3Data...)
 const blocksMap = (typeof quizBlocks !== "undefined") ? quizBlocks : null;
 const titlesMap = (typeof titles !== "undefined") ? titles : {};
-const fallbackQuestions = (typeof allQuestions !== "undefined") ? allQuestions : (window.allQuestions || []);
 
-const finalBlocks = blocksMap || { "all": fallbackQuestions };
+const finalBlocks = blocksMap ? { ...blocksMap } : {};
 const finalTitles = { ...titlesMap };
 
 if (!blocksMap) {
   const baseTitle = document.getElementById('test-title')?.textContent || "EXAMEN";
-  finalTitles["all"] = `${baseTitle} (${fallbackQuestions.length} PREGUNTAS)`;
   const blockSelect = document.getElementById('block-select');
-  if (blockSelect) {
-    blockSelect.innerHTML = `<option value="all">Examen Completo (${fallbackQuestions.length} preguntas)</option>`;
-    const totalBlocks = Math.ceil(fallbackQuestions.length / 25);
-    for (let i = 0; i < totalBlocks; i++) {
-      const start = i * 25;
-      const end = Math.min(start + 25, fallbackQuestions.length);
-      const key = `b${i + 1}`;
-      finalBlocks[key] = fallbackQuestions.slice(start, end);
-      finalTitles[key] = `BLOQUE ${i + 1}: PREGUNTAS ${start + 1} A ${end}`;
-      if (totalBlocks > 1) {
+
+  // Comprobar si el archivo usa b1Data, b2Data, b3Data...
+  const bChunks = [];
+  if (typeof b1Data !== "undefined") bChunks.push({ key: "b1", label: "Bloque 1", data: b1Data });
+  if (typeof b2Data !== "undefined") bChunks.push({ key: "b2", label: "Bloque 2", data: b2Data });
+  if (typeof b3Data !== "undefined") bChunks.push({ key: "b3", label: "Bloque 3", data: b3Data });
+  if (typeof b4Data !== "undefined") bChunks.push({ key: "b4", label: "Bloque 4", data: b4Data });
+  if (typeof b5Data !== "undefined") bChunks.push({ key: "b5", label: "Bloque 5", data: b5Data });
+
+  if (bChunks.length > 0) {
+    const combined = bChunks.flatMap(c => c.data);
+    finalBlocks["all"] = combined;
+    finalTitles["all"] = `${baseTitle} (${combined.length} PREGUNTAS)`;
+
+    if (blockSelect) {
+      blockSelect.innerHTML = `<option value="all">Examen Completo (${combined.length} preguntas)</option>`;
+      bChunks.forEach((chunk) => {
+        finalBlocks[chunk.key] = chunk.data;
+        finalTitles[chunk.key] = `${baseTitle} - ${chunk.label.toUpperCase()} (${chunk.data.length} PREGUNTAS)`;
         const opt = document.createElement('option');
-        opt.value = key;
-        opt.textContent = `Bloque ${i + 1}: Preguntas ${start + 1} - ${end}`;
+        opt.value = chunk.key;
+        opt.textContent = `${chunk.label} (${chunk.data.length} preguntas)`;
         blockSelect.appendChild(opt);
+      });
+    }
+  } else {
+    // Fallback clásico con allQuestions o questions
+    const fallbackQuestions = (typeof allQuestions !== "undefined")
+      ? allQuestions
+      : (typeof questions !== "undefined" ? questions : (window.allQuestions || []));
+
+    finalBlocks["all"] = fallbackQuestions;
+    finalTitles["all"] = `${baseTitle} (${fallbackQuestions.length} PREGUNTAS)`;
+
+    if (blockSelect) {
+      blockSelect.innerHTML = `<option value="all">Examen Completo (${fallbackQuestions.length} preguntas)</option>`;
+      const totalBlocks = Math.ceil(fallbackQuestions.length / 25);
+      for (let i = 0; i < totalBlocks; i++) {
+        const start = i * 25;
+        const end = Math.min(start + 25, fallbackQuestions.length);
+        const key = `b${i + 1}`;
+        finalBlocks[key] = fallbackQuestions.slice(start, end);
+        finalTitles[key] = `BLOQUE ${i + 1}: PREGUNTAS ${start + 1} A ${end}`;
+        if (totalBlocks > 1) {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = `Bloque ${i + 1}: Preguntas ${start + 1} - ${end}`;
+          blockSelect.appendChild(opt);
+        }
       }
     }
   }
