@@ -199,7 +199,7 @@ function selectOption(qIndex, selectedIndex) {
     buttons[selectedIndex].classList.add('incorrect');
     buttons[q.correct].classList.add('correct');
     const correctLetter = String.fromCharCode(65 + q.correct);
-    feedback.textContent = `Incorrecto. La respuesta correcta es la opción ${correctLetter}).`;
+    feedback.textContent = `Incorrecto. La respuesta correcta es la opción ${correctLetter}.`;
     feedback.className = "feedback incorrect";
   }
 
