@@ -190,20 +190,16 @@ function selectOption(qIndex, selectedIndex) {
   buttons.forEach(btn => btn.disabled = true);
   answeredCount++;
 
-  const hasJustification = q.justification && q.justification.trim() !== "";
-
   if (selectedIndex === q.correct) {
     correctCount++;
     buttons[selectedIndex].classList.add('correct');
-    feedback.textContent = hasJustification ? `¡Correcto! ${q.justification}` : "¡Correcto!";
+    feedback.textContent = "¡Correcto!";
     feedback.className = "feedback correct";
   } else {
     buttons[selectedIndex].classList.add('incorrect');
     buttons[q.correct].classList.add('correct');
     const correctLetter = String.fromCharCode(65 + q.correct);
-    feedback.textContent = hasJustification
-      ? `Incorrecto. La respuesta correcta es la opción ${correctLetter}). Justificación: ${q.justification}`
-      : `Incorrecto. La respuesta correcta es la opción ${correctLetter}).`;
+    feedback.textContent = `Incorrecto. La respuesta correcta es la opción ${correctLetter}).`;
     feedback.className = "feedback incorrect";
   }
 
